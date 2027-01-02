@@ -10,8 +10,8 @@ import (
 	"strings"
 	"text/template"
 
-	"gabe565.com/pwgen/internal/config"
 	"gabe565.com/pwgen/internal/funcmap"
+	"gabe565.com/pwgen/internal/profile"
 	"gabe565.com/pwgen/internal/wordlist"
 	"github.com/fatih/color"
 	"github.com/jedib0t/go-pretty/v6/table"
@@ -86,8 +86,8 @@ func helpFunc(cmd *cobra.Command, _ []string) { //nolint:funlen
 		t.AppendHeader(table.Row{bold("Name"), bold("Example"), bold("Template")})
 	}
 
-	profiles := config.New().Profiles.Named()
-	slices.SortStableFunc(profiles, func(a, b config.NamedProfile) int {
+	profiles := profile.Defaults().Named()
+	slices.SortStableFunc(profiles, func(a, b profile.Named) int {
 		return cmp.Compare(a.Name, b.Name)
 	})
 	words := wordlist.EFF_Long()

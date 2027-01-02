@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"gabe565.com/pwgen/internal/profile"
 	"gabe565.com/pwgen/internal/wordlist"
 	"github.com/knadh/koanf/providers/posflag"
 	"github.com/knadh/koanf/providers/rawbytes"
@@ -23,8 +24,6 @@ import (
 func flagToConfigMapping() map[string]string {
 	return map[string]string{}
 }
-
-var ErrProfileNotFound = errors.New("profile not found")
 
 func Load(cmd *cobra.Command, args []string, save bool) (*Config, error) { //nolint:gocyclo,gocognit,cyclop,funlen
 	k := koanf.New(".")
@@ -115,37 +114,37 @@ func Load(cmd *cobra.Command, args []string, save bool) (*Config, error) { //nol
 		return nil, err
 	}
 
-	var profile Profile
+	var selected profile.Profile
 	if len(args) >= 1 {
 		// Load arg as profile or template
 		name := args[0]
 		if strings.Contains(name, "{{") {
 			conf.Template = name
 		} else {
-			var ref ProfileRef
+			var ref profile.Ref
 			if err := ref.UnmarshalText([]byte(name)); err != nil {
-				return nil, fmt.Errorf("%w: %s", ErrProfileNotFound, name)
+				return nil, fmt.Errorf("%w: %s", profile.ErrNotFound, name)
 			}
 
 			conf.Profile = ref
 
-			if profile, ok = conf.Profiles[ref.Name]; !ok {
-				return nil, fmt.Errorf("%w: %s", ErrProfileNotFound, name)
+			if selected, ok = conf.Profiles[ref.Name]; !ok {
+				return nil, fmt.Errorf("%w: %s", profile.ErrNotFound, name)
 			}
 		}
 	} else if conf.Profile.Name != "" && (conf.Template == "" || cmd.Flags().Lookup(FlagProfile).Changed && !cmd.Flags().Lookup(FlagTemplate).Changed) {
 		// Load profile flag
 		var ok bool
-		if profile, ok = conf.Profiles[conf.Profile.Name]; !ok {
-			return nil, fmt.Errorf("%w: %s", ErrProfileNotFound, conf.Profile.Name)
+		if selected, ok = conf.Profiles[conf.Profile.Name]; !ok {
+			return nil, fmt.Errorf("%w: %s", profile.ErrNotFound, conf.Profile.Name)
 		}
 	}
-	if profile.Template != "" {
-		conf.Template = profile.Template
+	if selected.Template != "" {
+		conf.Template = selected.Template
 		if conf.Profile.Param != 0 {
 			conf.Param = conf.Profile.Param
 		} else {
-			conf.Param = profile.Param
+			conf.Param = selected.Param
 		}
 	}
 

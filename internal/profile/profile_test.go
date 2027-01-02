@@ -1,4 +1,4 @@
-package config
+package profile
 
 import (
 	"testing"
@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestProfileRef_MarshalText(t *testing.T) {
+func TestRef_MarshalText(t *testing.T) {
 	type fields struct {
 		Name  string
 		Param int
@@ -22,7 +22,7 @@ func TestProfileRef_MarshalText(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.want, func(t *testing.T) {
-			p := &ProfileRef{Name: tt.fields.Name, Param: tt.fields.Param}
+			p := &Ref{Name: tt.fields.Name, Param: tt.fields.Param}
 			got, err := p.MarshalText()
 			tt.wantErr(t, err)
 			assert.EqualValues(t, tt.want, got)
@@ -30,21 +30,21 @@ func TestProfileRef_MarshalText(t *testing.T) {
 	}
 }
 
-func TestProfileRef_UnmarshalText(t *testing.T) {
+func TestRef_UnmarshalText(t *testing.T) {
 	type args struct {
 		text string
 	}
 	tests := []struct {
 		args    args
-		want    ProfileRef
+		want    Ref
 		wantErr require.ErrorAssertionFunc
 	}{
-		{args{"diceware"}, ProfileRef{Name: "diceware"}, require.NoError},
-		{args{"diceware:4"}, ProfileRef{Name: "diceware", Param: 4}, require.NoError},
+		{args{"diceware"}, Ref{Name: "diceware"}, require.NoError},
+		{args{"diceware:4"}, Ref{Name: "diceware", Param: 4}, require.NoError},
 	}
 	for _, tt := range tests {
 		t.Run(tt.args.text, func(t *testing.T) {
-			var p ProfileRef
+			var p Ref
 			tt.wantErr(t, p.UnmarshalText([]byte(tt.args.text)))
 			assert.Equal(t, tt.want, p)
 		})
