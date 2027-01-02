@@ -61,20 +61,26 @@ changelog:
       regexp: "\\(deps\\):"
     - title: Others
       order: 998
-brews:
+homebrew_casks:
   - homepage: https://github.com/gabe565/pwgen-go
     description: Command line passphrase generator written in Go
-    license: MIT
     repository:
       owner: gabe565
       name: homebrew-tap
-    directory: Formula
-    install: |
-      bin.install "pwgen"
-      man1.install "manpages/pwgen.1.gz"
-      bash_completion.install "completions/pwgen.bash" => "pwgen"
-      zsh_completion.install "completions/pwgen.zsh" => "_pwgen"
-      fish_completion.install "completions/pwgen.fish"
+    binaries:
+      - pwgen
+    manpages:
+      - manpages/*
+    completions:
+      bash: completions/pwgen.bash
+      zsh: completions/pwgen.zsh
+      fish: completions/pwgen.fish
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/pwgen"], must_succeed: false
+          end
 nfpms:
   - id: packages
     vendor: Gabe Cook
