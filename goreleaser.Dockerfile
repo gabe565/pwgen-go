@@ -1,10 +1,11 @@
 FROM alpine AS config
-COPY pwgen .
+ARG TARGETPLATFORM
+COPY $TARGETPLATFORM/pwgen .
 RUN ./pwgen &>/dev/null
 
 FROM gcr.io/distroless/static:nonroot
-LABEL org.opencontainers.image.source="https://github.com/gabe565/pwgen-go"
+ARG TARGETPLATFORM
 COPY --from=config /root/.config/pwgen-go .config/pwgen-go
 WORKDIR /
-COPY pwgen /
+COPY $TARGETPLATFORM/pwgen /
 ENTRYPOINT ["/pwgen"]
