@@ -2,6 +2,7 @@ package wordlist
 
 import (
 	"bufio"
+	"fmt"
 	"os"
 )
 
@@ -29,6 +30,9 @@ func Load(name string) (Wordlist, error) {
 		if len(scan.Bytes()) != 0 {
 			words = append(words, scan.Text())
 		}
+	}
+	if err := scan.Err(); err != nil {
+		return nil, fmt.Errorf("failed to read wordlist %q: %w", name, err)
 	}
 	return words, nil
 }
