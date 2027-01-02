@@ -147,6 +147,38 @@ Templated passphrases are generated using Go's [text/template](https://pkg.go.de
 
 All [Sprig functions](https://masterminds.github.io/sprig/) are available, plus some extras documented [here](docs/pwgen_functions.md).
 
+## Library
+
+Passphrases can also be generated from Go using the [`pkg/pwgen`](https://pkg.go.dev/gabe565.com/pwgen/pkg/pwgen) package:
+```shell
+go get gabe565.com/pwgen
+```
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"gabe565.com/pwgen/pkg/pwgen"
+)
+
+func main() {
+	g, err := pwgen.New(pwgen.Diceware(5))
+	if err != nil {
+		panic(err)
+	}
+
+	passphrase, err := g.Generate()
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(passphrase)
+}
+```
+
+Use `pwgen.ParseProfile` to parse a profile string like `diceware:5`, `pwgen.WithTemplate` for a custom [template](#templating), or `pwgen.WithWordlist` to change the wordlist. The library does not read or write the configuration file.
+
 ## Security
 
 - **Local Generation:** All passphrases are generated directly on your device. No data is sent or received externally.
