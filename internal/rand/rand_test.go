@@ -81,3 +81,16 @@ func TestShuffleSlice(t *testing.T) {
 	ShuffleSlice(got)
 	assert.NotEqual(t, expected, got)
 }
+
+func TestIntRange(t *testing.T) {
+	seen := make(map[int]struct{})
+	for range 1000 {
+		got := IntRange(-2, 3)
+		assert.GreaterOrEqual(t, got, -2)
+		assert.Less(t, got, 3)
+		seen[got] = struct{}{}
+	}
+	assert.Len(t, seen, 5)
+
+	assert.Panics(t, func() { IntRange(1, 1) })
+}

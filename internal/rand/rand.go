@@ -6,6 +6,12 @@ func IntN(n int) int {
 	return globalRand.IntN(n)
 }
 
+// IntRange returns a random integer in the half-open interval [start, end).
+// It panics if end <= start.
+func IntRange(start, end int) int {
+	return globalRand.IntN(end-start) + start
+}
+
 func ShuffleSlice[T any](s []T) []T {
 	globalRand.Shuffle(len(s), func(i, j int) {
 		s[i], s[j] = s[j], s[i]

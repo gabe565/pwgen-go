@@ -16,6 +16,8 @@ func New(list wordlist.Wordlist) template.FuncMap {
 	funcs["words"] = list.RandWords
 	funcs["wordsWithNumber"] = list.RandWordsWithNumber
 	funcs["wordsWithNum"] = list.RandWordsWithNumber
+	// Sprig's randInt uses math/rand
+	funcs["randInt"] = rand.IntRange
 	funcs["randNumeric"] = rand.Numeric
 	funcs["number"] = rand.Numeric
 	funcs["num"] = rand.Numeric
